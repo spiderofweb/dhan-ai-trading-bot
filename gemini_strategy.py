@@ -17,14 +17,14 @@ import logging
 import math
 from typing import Optional
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 import config
 
 logger = logging.getLogger(__name__)
 
-genai.configure(api_key=config.GEMINI_API_KEY)
-_model = genai.GenerativeModel(config.GEMINI_MODEL)
+_client = genai.Client(api_key=config.GEMINI_API_KEY)
 
 # ── Technical indicator helpers ───────────────────────────────────────────────
 
@@ -167,7 +167,10 @@ def analyse(symbol: str, candles: list[dict]) -> Optional[dict]:
     )
 
     try:
-        response = _model.generate_content(prompt)
+        response = _client.models.generate_content(
+            model=config.GEMINI_MODEL,
+            contents=prompt,
+        )
         raw = response.text.strip()
         # Strip markdown fences if present
         if raw.startswith("```"):

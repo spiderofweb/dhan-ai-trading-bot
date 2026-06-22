@@ -8,14 +8,15 @@ Run once before going live:
 
 import sys
 
-from dhanhq import dhanhq
+from dhanhq import dhanhq, DhanContext
 
 import config
 from dhan_client import SYMBOL_TO_SECURITY_ID
 
 
 def main():
-    client = dhanhq(config.DHAN_CLIENT_ID, config.DHAN_ACCESS_TOKEN)
+    ctx = DhanContext(config.DHAN_CLIENT_ID, config.DHAN_ACCESS_TOKEN)
+    client = dhanhq(ctx)
     print(f"\nWatchlist: {config.WATCHLIST}\n")
     print(f"{'Symbol':<15} {'Mapped ID':<15} {'Exchange':<10} {'LTP'}")
     print("-" * 55)
@@ -29,12 +30,10 @@ def main():
             continue
 
         try:
-            resp = client.get_ltp_data(
-                security_id=mapped_id,
-                exchange_segment="NSE_EQ",
-                instrument_type="EQUITY",
-            )
-            ltp = resp["data"]["last_price"]
+            resp = client.ohlc_data({"NSE_EQ": [int(mapped_id)]})
+            data = (resp.get("data", {}).get("NSE_EQ") or {})
+            entry = data.get(mapped_id) or data.get(int(mapped_id)) or {}
+            ltp = entry.get("last_price") or entry.get("ltp", "N/A")
             print(f"{symbol:<15} {mapped_id:<15} {'NSE_EQ':<10} ₹{ltp}")
         except Exception as exc:
             print(f"{symbol:<15} {mapped_id:<15} ERROR: {exc}")

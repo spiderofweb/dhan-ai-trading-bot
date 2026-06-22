@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional
 
-from dhanhq import dhanhq
+from dhanhq import dhanhq, DhanContext
 
 import config
 
@@ -34,7 +34,8 @@ SYMBOL_TO_SECURITY_ID: dict[str, str] = {
 
 class DhanClient:
     def __init__(self) -> None:
-        self.client = dhanhq(config.DHAN_CLIENT_ID, config.DHAN_ACCESS_TOKEN)
+        ctx = DhanContext(config.DHAN_CLIENT_ID, config.DHAN_ACCESS_TOKEN)
+        self.client = dhanhq(ctx)
         self.paper_mode = config.TRADE_MODE.upper() == "PAPER"
 
     # ── Quotes ────────────────────────────────────────────────────────────────
@@ -46,12 +47,10 @@ class DhanClient:
             logger.warning("No security ID mapped for %s", symbol)
             return None
         try:
-            resp = self.client.get_ltp_data(
-                security_id=sec_id,
-                exchange_segment=NSE_EQ,
-                instrument_type="EQUITY",
-            )
-            return float(resp["data"]["last_price"])
+            resp = self.client.ohlc_data({NSE_EQ: [int(sec_id)]})
+            data = resp.get("data", {}).get(NSE_EQ, {}).get(sec_id) or \
+                   resp.get("data", {}).get(NSE_EQ, {}).get(int(sec_id), {})
+            return float(data.get("last_price") or data.get("ltp", 0))
         except Exception as exc:
             logger.error("get_ltp(%s) failed: %s", symbol, exc)
             return None
@@ -73,15 +72,15 @@ class DhanClient:
             today = datetime.now()
             from_date = (today - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
             to_date = today.strftime("%Y-%m-%d")
-            resp = self.client.get_intraday_minute_data(
-                security_id=sec_id,
+            resp = self.client.intraday_minute_data(
+                security_id=int(sec_id),
                 exchange_segment=NSE_EQ,
                 instrument_type="EQUITY",
-                interval=interval,
                 from_date=from_date,
                 to_date=to_date,
+                interval=int(interval),
             )
-            candles = resp.get("data", {}).get("candles", [])
+            candles = resp.get("data", {}).get("candles", []) or resp.get("data", [])
             result = []
             for c in candles:
                 # candle format: [timestamp, open, high, low, close, volume]
