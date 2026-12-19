@@ -1,0 +1,249 @@
+:root {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --paper-2: #e7e1d4;
+  --ink: #1b2420;
+  --muted: #5d6a63;
+  --line: rgba(27, 36, 32, 0.12);
+  --green: #1d5a3c;
+  --green-2: #164a31;
+  --cream: #fffdf8;
+  --user: #1d5a3c;
+  --danger: #8d2f2f;
+  --shadow: 0 10px 30px rgba(27, 36, 32, 0.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+button, textarea, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--paper);
+}
+
+@media (min-width: 520px) {
+  body { background: #e4dfd3; }
+  .app { box-shadow: 0 0 0 1px var(--line); }
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  background: color-mix(in srgb, var(--paper) 88%, white);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back, .icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand h1, .brand p {
+  margin: 0;
+}
+
+.brand h1 {
+  font-family: Palatino, "Palatino Linotype", "Iowan Old Style", serif;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand p, .meta, .hint, .empty, .banner {
+  color: var(--muted);
+}
+
+.brand p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.main {
+  flex: 1;
+  padding: 16px 16px calc(24px + var(--safe-bottom));
+}
+
+.banner {
+  background: #f7f1df;
+  border: 1px solid #e4d7b4;
+  color: #5c4d28;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.agent {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+
+.agent strong {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.agent span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.add {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 18px;
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+
+.add label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add input, .composer textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.add button, .send {
+  border: 0;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 120px;
+}
+
+.bubble {
+  max-width: 86%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  font-size: 16px;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  background: var(--user);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.bubble.agent {
+  align-self: flex-start;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble.pending {
+  color: var(--muted);
+}
+
+.icon-btn.new {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.composer {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  width: min(480px, 100%);
+  transform: translateX(-50%);
+  padding: 10px 12px calc(10px + var(--safe-bottom));
+  background: color-mix(in srgb, var(--paper) 92%, white);
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.composer textarea {
+  min-height: 48px;
+  max-height: 140px;
+  resize: none;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.install {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
